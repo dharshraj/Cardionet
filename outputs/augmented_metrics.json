@@ -1,0 +1,38 @@
+{
+  "accuracy": 0.9071,
+  "macro_f1": 0.3872,
+  "macro_precision": 0.3899,
+  "macro_recall": 0.3864,
+  "per_class": {
+    "N": {
+      "precision": 0.9504,
+      "recall": 0.955,
+      "f1-score": 0.9527,
+      "support": 44235
+    },
+    "S": {
+      "precision": 0.1107,
+      "recall": 0.0882,
+      "f1-score": 0.0982,
+      "support": 1837
+    },
+    "V": {
+      "precision": 0.8461,
+      "recall": 0.8193,
+      "f1-score": 0.8324,
+      "support": 3220
+    },
+    "F": {
+      "precision": 0.0425,
+      "recall": 0.0696,
+      "f1-score": 0.0527,
+      "support": 388
+    },
+    "Q": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 7
+    }
+  }
+}

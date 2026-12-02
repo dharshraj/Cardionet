@@ -1,0 +1,26 @@
+{
+  "S": {
+    "method": "GAN (resumed)",
+    "original_count": 944,
+    "generated": 4056,
+    "total": 5000
+  },
+  "V": {
+    "method": "Signal augmentation",
+    "original_count": 3787,
+    "generated": 1213,
+    "total": 5000
+  },
+  "F": {
+    "method": "GAN (resumed)",
+    "original_count": 414,
+    "generated": 4586,
+    "total": 5000
+  },
+  "Q": {
+    "method": "Signal augmentation (tiny class)",
+    "original_count": 8,
+    "generated": 4992,
+    "total": 5000
+  }
+}

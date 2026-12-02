@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Large model files (too big for GitHub 100MB limit)
+models/*.keras
+models/*.h5
+models/*.pkl
+
+# Large data files
+outputs/*.npz
+outputs/*.npy
+data/
+
+# MIT-BIH raw data (large binary files)
+*.dat
+*.atr
+*.hea
+*.xws
+
+# Uploaded ECG files
+uploads/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+*.out
+
+# Temporary
+*.tmp
+*.bak
+~$*

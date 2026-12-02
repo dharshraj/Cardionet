@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CardioNet — ECG Arrhythmia Classification</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════════ -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+        <circle cx="18" cy="18" r="18" fill="#1565C0"/>
+        <polyline points="4,18 10,18 13,10 16,26 19,14 22,22 25,18 32,18"
+                  stroke="white" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="logo-text">CardioNet</span>
+    </div>
+    <nav class="nav">
+      <a href="#upload"  class="nav-link">Analyze</a>
+      <a href="#metrics" class="nav-link">Metrics</a>
+      <a href="#about"   class="nav-link">About</a>
+    </nav>
+    <div id="modelBadge" class="model-badge">Loading...</div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-inner">
+    <h1 class="hero-title">ECG Arrhythmia Classification</h1>
+    <p class="hero-sub">
+      Deep learning–powered beat classification with generative augmentation for rare arrhythmias.
+      Upload an MIT-BIH record to get instant beat-level predictions and a summary report.
+    </p>
+    <a href="#upload" class="btn btn-primary">Analyze ECG ↓</a>
+  </div>
+  <!-- Animated ECG line -->
+  <div class="ecg-banner">
+    <svg viewBox="0 0 1200 80" preserveAspectRatio="none">
+      <polyline class="ecg-wave"
+        points="0,40 60,40 80,40 90,10 100,70 110,40 130,40
+                190,40 210,40 220,10 230,70 240,40 260,40
+                320,40 340,40 350,10 360,70 370,40 390,40
+                450,40 470,40 480,10 490,70 500,40 520,40
+                580,40 600,40 610,10 620,70 630,40 650,40
+                710,40 730,40 740,10 750,70 760,40 780,40
+                840,40 860,40 870,10 880,70 890,40 910,40
+                970,40 990,40 1000,10 1010,70 1020,40 1040,40
+                1100,40 1120,40 1130,10 1140,70 1150,40 1200,40"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     UPLOAD SECTION
+══════════════════════════════════════════════ -->
+<section id="upload" class="section">
+  <div class="container">
+    <h2 class="section-title">Upload ECG Record</h2>
+    <p class="section-sub">
+      Upload the three MIT-BIH record files together: <code>.dat</code>, <code>.hea</code>, and <code>.atr</code>
+    </p>
+
+    <div class="upload-card" id="dropZone">
+      <div class="upload-icon">
+        <svg width="48" height="48" fill="none" viewBox="0 0 24 24">
+          <path d="M12 16V8m0 0-3 3m3-3 3 3" stroke="#1565C0" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3" stroke="#1565C0" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="upload-hint">Drag &amp; drop files here, or click to browse</p>
+      <p class="upload-hint-small">Supports: .dat, .hea, .atr (MIT-BIH format)</p>
+      <input type="file" id="fileInput" multiple accept=".dat,.hea,.atr" hidden/>
+      <button class="btn btn-outline" onclick="document.getElementById('fileInput').click()">
+        Choose Files
+      </button>
+    </div>
+
+    <div id="fileList" class="file-list hidden"></div>
+
+    <div class="upload-actions">
+      <button id="analyzeBtn" class="btn btn-primary" disabled>
+        <span id="analyzeBtnText">Analyze ECG</span>
+        <span id="analyzeSpinner" class="spinner hidden"></span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     RESULTS SECTION
+══════════════════════════════════════════════ -->
+<section id="results" class="section hidden">
+  <div class="container">
+    <h2 class="section-title">Analysis Results</h2>
+
+    <!-- Summary cards -->
+    <div class="card-grid" id="summaryCards"></div>
+
+    <!-- ECG plot -->
+    <div class="result-card">
+      <h3 class="card-title">ECG Signal with Beat Labels</h3>
+      <div class="plot-wrap">
+        <img id="ecgPlot" src="" alt="ECG plot" class="plot-img"/>
+      </div>
+    </div>
+
+    <!-- Distribution chart -->
+    <div class="result-row">
+      <div class="result-card half">
+        <h3 class="card-title">Beat Type Distribution</h3>
+        <div class="plot-wrap center">
+          <img id="distPlot" src="" alt="Distribution chart" class="plot-img-sm"/>
+        </div>
+      </div>
+
+      <!-- Abnormal beats table -->
+      <div class="result-card half">
+        <h3 class="card-title">Detected Abnormal Beats</h3>
+        <div id="abnormalTable" class="table-wrap"></div>
+      </div>
+    </div>
+
+    <!-- Download report -->
+    <div class="report-actions">
+      <button id="downloadBtn" class="btn btn-success">
+        ⬇ Download PDF Report
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     METRICS SECTION
+══════════════════════════════════════════════ -->
+<section id="metrics" class="section bg-light">
+  <div class="container">
+    <h2 class="section-title">Model Performance Metrics</h2>
+    <p class="section-sub">
+      Comparison of Baseline 1D-CNN vs GAN-Augmented model on the patient-independent test set.
+    </p>
+    <div id="metricsContent" class="metrics-wrap">
+      <p class="loading-text">Loading metrics...</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     ABOUT SECTION
+══════════════════════════════════════════════ -->
+<section id="about" class="section">
+  <div class="container">
+    <h2 class="section-title">About CardioNet</h2>
+    <div class="about-grid">
+      <div class="about-card">
+        <div class="about-icon">🏥</div>
+        <h3>Dataset</h3>
+        <p>MIT-BIH Arrhythmia Database (PhysioNet) — 48 half-hour ECG recordings, ~110,000 annotated beats.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-icon">🧠</div>
+        <h3>Classifier</h3>
+        <p>1D Convolutional Neural Network trained on 360-sample beat segments mapped to 5 AAMI classes (N, S, V, F, Q).</p>
+      </div>
+      <div class="about-card">
+        <div class="about-icon">⚡</div>
+        <h3>Augmentation</h3>
+        <p>Conditional WGAN-GP generates synthetic minority-class beats to address severe class imbalance.</p>
+      </div>
+      <div class="about-card">
+        <div class="about-icon">📊</div>
+        <h3>Evaluation</h3>
+        <p>Patient-independent splits, class-wise recall, macro F1-score, and confusion matrices with emphasis on minority-class performance.</p>
+      </div>
+    </div>
+
+    <div class="class-legend">
+      <h3>AAMI Heartbeat Classes</h3>
+      <div class="legend-grid">
+        <div class="legend-item"><span class="dot" style="background:#2196F3"></span><strong>N</strong> — Normal beat</div>
+        <div class="legend-item"><span class="dot" style="background:#FF9800"></span><strong>S</strong> — Supraventricular ectopic beat</div>
+        <div class="legend-item"><span class="dot" style="background:#F44336"></span><strong>V</strong> — Ventricular ectopic beat</div>
+        <div class="legend-item"><span class="dot" style="background:#9C27B0"></span><strong>F</strong> — Fusion beat</div>
+        <div class="legend-item"><span class="dot" style="background:#795548"></span><strong>Q</strong> — Unknown / Paced beat</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════ -->
+<footer class="footer">
+  <p>CardioNet &copy; 2026 &mdash; G. Dharshini &mdash; CSA4705 Deep Learning &mdash;
+     <span class="disclaimer">For research purposes only. Not a clinical diagnostic tool.</span>
+  </p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
